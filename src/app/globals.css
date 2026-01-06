@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafbfc;
+  --foreground: #1f2937;
+  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter);
+}
+
+/* Pastel color utilities */
+.bg-pastel-pink {
+  background-color: #fce4ec;
+}
+.bg-pastel-purple {
+  background-color: #f3e5f5;
+}
+.bg-pastel-blue {
+  background-color: #e3f2fd;
+}
+.bg-pastel-cyan {
+  background-color: #e0f7fa;
+}
+.bg-pastel-teal {
+  background-color: #e0f2f1;
+}
+.bg-pastel-green {
+  background-color: #e8f5e9;
+}
+.bg-pastel-yellow {
+  background-color: #fffde7;
+}
+.bg-pastel-orange {
+  background-color: #fff3e0;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Ant Design overrides for pastel theme */
+.ant-layout-sider {
+  background: white !important;
+}
+
+.ant-menu-light {
+  background: transparent !important;
+}
+
+.ant-menu-item {
+  margin-bottom: 4px !important;
+}
+
+.ant-menu-item-selected {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 100%) !important;
+}
+
+.ant-table {
+  background: transparent !important;
+}
+
+.ant-table-thead > tr > th {
+  background: #f9fafb !important;
+  border-bottom: 1px solid #f3f4f6 !important;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid #f9fafb !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: #f9fafb !important;
+}
+
+/* Modal animation */
+.ant-modal {
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Button gradient hover effect */
+.ant-btn-primary:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* Card hover effect */
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* Segmented control styling */
+.ant-segmented {
+  background: #f3f4f6 !important;
+  border-radius: 10px !important;
+  padding: 4px !important;
+}
+
+.ant-segmented-item-selected {
+  background: white !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Line clamp utilities */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
