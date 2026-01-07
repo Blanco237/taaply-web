@@ -73,7 +73,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <Layout className="min-h-screen">
+    <Layout className="min-h-screen!">
       {/* Sidebar */}
       <Sider
         trigger={null}

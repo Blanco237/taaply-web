@@ -4,6 +4,7 @@ import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ConfigProvider } from "antd";
 import { QueryProvider } from "@/lib/query/provider";
 import "./globals.css";
+import NextTopLoader from "nextjs-toploader";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,7 +16,6 @@ export const metadata: Metadata = {
   description: "A modern, calm, and intuitive todo application",
 };
 
-// Ant Design theme configuration - pastel colors
 const theme = {
   token: {
     colorPrimary: "#6366f1",
@@ -61,6 +61,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} antialiased`}>
+        <NextTopLoader color={theme.token.colorPrimary} />
         <AntdRegistry>
           <ConfigProvider theme={theme}>
             <QueryProvider>{children}</QueryProvider>

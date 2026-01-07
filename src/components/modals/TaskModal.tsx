@@ -1,12 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
-import { Modal, Form, Input, Select, DatePicker, Button, message } from "antd";
+import { useState, useEffect } from "react";
+import {
+  Modal,
+  Form,
+  Input,
+  Select,
+  DatePicker,
+  Button,
+  message,
+  Divider,
+} from "antd";
+import { SettingOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { Task, CreateTaskDTO, Priority, Status } from "@/types";
 import { useCategories } from "@/hooks/useCategories";
 import { useCreateTask, useUpdateTask, useDeleteTask } from "@/hooks/useTasks";
 import { priorityConfig, statusConfig } from "@/utils/constants";
+import { ManageCategoriesModal } from "./ManageCategoriesModal";
 
 interface TaskModalProps {
   open: boolean;
@@ -22,21 +33,21 @@ export function TaskModal({
   defaultStatus = Status.PENDING,
 }: TaskModalProps) {
   const [form] = Form.useForm();
+  const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false);
   const { data: categories = [] } = useCategories();
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
 
-  const isEditing = !!task;
+  const isEditing = Boolean(task);
 
-  // Reset form when modal opens/task changes
   useEffect(() => {
     if (open) {
       if (task) {
         form.setFieldsValue({
           title: task.title,
           description: task.description || "",
-          categoryId: task.categoryId,
+          categoryId: task.category?.id,
           priority: task.priority,
           status: task.status,
           dueDate: task.dueDate ? dayjs(task.dueDate) : null,
@@ -65,7 +76,7 @@ export function TaskModal({
 
     try {
       if (isEditing) {
-        await updateTask.mutateAsync({ id: task.id, data });
+        await updateTask.mutateAsync({ id: task!.id, data });
         message.success("Task updated successfully");
       } else {
         await createTask.mutateAsync(data);
@@ -97,14 +108,8 @@ export function TaskModal({
       title={isEditing ? "Edit Task" : "Create Task"}
       onCancel={onClose}
       footer={null}
-      destroyOnClose
-      className="task-modal"
+      destroyOnHidden
       styles={{
-        header: {
-          background: "linear-gradient(135deg, #f0f7ff 0%, #fff 100%)",
-          borderRadius: "16px 16px 0 0",
-          padding: "20px 24px",
-        },
         body: {
           padding: "24px",
         },
@@ -166,6 +171,20 @@ export function TaskModal({
                   </div>
                 ),
               }))}
+              popupRender={(menu) => (
+                <>
+                  {menu}
+                  <Divider style={{ margin: "8px 0" }} />
+                  <Button
+                    type="text"
+                    block
+                    icon={<SettingOutlined />}
+                    onClick={() => setManageCategoriesOpen(true)}
+                  >
+                    Manage Categories
+                  </Button>
+                </>
+              )}
             />
           </Form.Item>
 
@@ -192,7 +211,6 @@ export function TaskModal({
           </Form.Item>
         </div>
 
-        {/* Status & Due Date row */}
         <div className="grid grid-cols-2 gap-4">
           <Form.Item
             name="status"
@@ -255,6 +273,10 @@ export function TaskModal({
           </div>
         </div>
       </Form>
+      <ManageCategoriesModal
+        open={manageCategoriesOpen}
+        onClose={() => setManageCategoriesOpen(false)}
+      />
     </Modal>
   );
 }

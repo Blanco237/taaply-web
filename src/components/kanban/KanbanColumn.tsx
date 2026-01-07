@@ -29,7 +29,6 @@ export function KanbanColumn({
 
   return (
     <div className="flex flex-col h-full min-w-[280px] max-w-[320px] w-full">
-      {/* Column Header */}
       <div
         className="flex items-center justify-between px-3 py-2.5 rounded-xl mb-3"
         style={{ backgroundColor: config.bgColor }}

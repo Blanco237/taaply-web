@@ -23,6 +23,10 @@ import { TaskModal } from "@/components/modals/TaskModal";
 import { priorityConfig, statusConfig } from "@/utils/constants";
 
 export function TaskList() {
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 7,
+  });
   const [filters, setFilters] = useState<TaskFilters>({});
   const [searchText, setSearchText] = useState("");
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -32,45 +36,28 @@ export function TaskList() {
     "createdAt"
   );
 
-  const { data: tasks = [], isLoading } = useTasks(filters);
+  const { data: tasksResponse, isLoading } = useTasks({
+    ...filters,
+    search: searchText,
+    sortBy,
+    sortOrder,
+    page: pagination.current - 1, // API is 0-indexed
+    size: pagination.pageSize,
+  });
   const { data: categories = [] } = useCategories();
   const deleteTask = useDeleteTask();
 
-  // Filter and sort tasks locally
-  const filteredTasks = useMemo(() => {
-    let result = [...tasks];
+  const tasks = tasksResponse?.content || [];
+  const totalElements = tasksResponse?.totalElements || 0;
 
-    // Apply search filter
-    if (searchText) {
-      const search = searchText.toLowerCase();
-      result = result.filter(
-        (task) =>
-          task.title.toLowerCase().includes(search) ||
-          task.description?.toLowerCase().includes(search)
-      );
+  const handleTableChange = (newPagination: any, filters: any, sorter: any) => {
+    setPagination(newPagination);
+
+    if (sorter.field) {
+      setSortBy(sorter.field as any);
+      setSortOrder(sorter.order === "ascend" ? "asc" : "desc");
     }
-
-    // Apply sorting
-    result.sort((a, b) => {
-      let comparison = 0;
-
-      if (sortBy === "dueDate") {
-        const dateA = a.dueDate ? new Date(a.dueDate).getTime() : 0;
-        const dateB = b.dueDate ? new Date(b.dueDate).getTime() : 0;
-        comparison = dateA - dateB;
-      } else if (sortBy === "priority") {
-        const priorityOrder = { LOW: 0, MEDIUM: 1, HIGH: 2, URGENT: 3 };
-        comparison = priorityOrder[a.priority] - priorityOrder[b.priority];
-      } else {
-        comparison =
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      }
-
-      return sortOrder === "asc" ? comparison : -comparison;
-    });
-
-    return result;
-  }, [tasks, searchText, sortBy, sortOrder]);
+  };
 
   const handleEdit = (task: Task) => {
     setSelectedTask(task);
@@ -285,15 +272,18 @@ export function TaskList() {
       {/* Table */}
       <div className="flex-1 bg-white rounded-xl shadow-sm overflow-hidden">
         <Table
-          dataSource={filteredTasks}
+          dataSource={tasks}
           columns={columns}
           rowKey="id"
           loading={isLoading}
           pagination={{
-            pageSize: 10,
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            total: totalElements,
             showSizeChanger: true,
             showTotal: (total) => `${total} tasks`,
           }}
+          onChange={handleTableChange}
           className="task-list-table"
         />
       </div>

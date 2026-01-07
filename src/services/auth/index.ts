@@ -1,31 +1,8 @@
 import { signInWithPopup } from "firebase/auth";
 import { getFirebaseAuth, getGoogleProvider } from "@/lib/firebase/config";
 import { apiClient, setToken, removeToken, getToken } from "@/services/api";
-import { AuthResponse, User, LoginDTO, RegisterDTO } from "@/types";
+import { AuthResponse, User } from "@/types";
 
-// Login with email and password
-export async function login(credentials: LoginDTO): Promise<AuthResponse> {
-  const response = await apiClient.post<AuthResponse>(
-    "/auth/login",
-    credentials
-  );
-  setToken(response.token);
-  return response;
-}
-
-// Register with email and password
-export async function register(
-  credentials: RegisterDTO
-): Promise<AuthResponse> {
-  const response = await apiClient.post<AuthResponse>(
-    "/auth/register",
-    credentials
-  );
-  setToken(response.token);
-  return response;
-}
-
-// Google OAuth - get Firebase token and send to backend
 export async function googleAuth(): Promise<AuthResponse> {
   const auth = getFirebaseAuth();
   const googleProvider = getGoogleProvider();
@@ -37,38 +14,35 @@ export async function googleAuth(): Promise<AuthResponse> {
   }
 
   const result = await signInWithPopup(auth, googleProvider);
-  const idToken = await result.user.getIdToken();
+  const name = result.user.displayName;
+  const email = result.user.email;
 
   const response = await apiClient.post<AuthResponse>("/auth/google", {
-    idToken,
+    email,
+    name,
   });
-  setToken(response.token);
-  return response;
+  setToken(response.data.accessToken);
+  return response.data;
 }
 
-// Logout
 export async function logout(): Promise<void> {
-  try {
-    await apiClient.post("/auth/logout");
-  } finally {
-    removeToken();
-  }
+  removeToken();
+  return;
 }
 
-// Get current user
 export async function getMe(): Promise<User | null> {
   const token = getToken();
   if (!token) return null;
 
   try {
-    return await apiClient.get<User>("/auth/me");
+    const res = await apiClient.get<AuthResponse>("/auth/me");
+    return res.data.user;
   } catch {
     removeToken();
     return null;
   }
 }
 
-// Check if user is authenticated
 export function isAuthenticated(): boolean {
   return !!getToken();
 }

@@ -22,8 +22,9 @@ import { TaskModal } from "@/components/modals/TaskModal";
 import { kanbanColumns } from "@/utils/constants";
 
 export function KanbanBoard() {
-  const { data: tasks = [], isLoading } = useTasks();
+  const { data: response, isLoading } = useTasks();
   const updateTaskStatus = useUpdateTaskStatus();
+  const tasks = response?.content || [];
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -40,7 +41,6 @@ export function KanbanBoard() {
     })
   );
 
-  // Group tasks by status
   const tasksByStatus = useMemo(() => {
     const grouped: Record<Status, Task[]> = {
       [Status.PENDING]: [],
@@ -49,7 +49,7 @@ export function KanbanBoard() {
       [Status.COMPLETED]: [],
     };
 
-    tasks.forEach((task) => {
+    tasks?.forEach((task) => {
       if (grouped[task.status]) {
         grouped[task.status].push(task);
       }
@@ -72,7 +72,6 @@ export function KanbanBoard() {
     const taskId = active.id as string;
     const newStatus = over.id as Status;
 
-    // Check if dropped on a valid status column
     if (Object.values(Status).includes(newStatus)) {
       const task = tasks.find((t) => t.id === taskId);
       if (task && task.status !== newStatus) {
@@ -126,7 +125,7 @@ export function KanbanBoard() {
         </div>
 
         {/* Drag overlay for visual feedback */}
-        <DragOverlay>
+        <DragOverlay dropAnimation={null}>
           {activeTask && (
             <div className="rotate-3 scale-105">
               <TaskCard task={activeTask} isDraggable={false} />

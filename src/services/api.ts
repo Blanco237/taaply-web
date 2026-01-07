@@ -1,7 +1,26 @@
 import Cookies from "js-cookie";
+import axios, { AxiosInstance } from "axios";
+import APP_CONSTANTS from "@/lib/constants";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
-const TOKEN_KEY = "auth_token";
+const API_URL = APP_CONSTANTS.API_URL;
+const TOKEN_KEY = APP_CONSTANTS.TOKEN_KEY;
+
+interface APIResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+  timestamp: string;
+}
+
+export interface PaginatedResponse<T> {
+  content: Array<T>;
+  first: boolean;
+  last: boolean;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
 
 // Get auth token from cookies
 export function getToken(): string | undefined {
@@ -11,9 +30,10 @@ export function getToken(): string | undefined {
 // Set auth token in cookies
 export function setToken(token: string): void {
   Cookies.set(TOKEN_KEY, token, {
-    expires: 7,
-    secure: true,
+    expires: 1,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
+    path: "/",
   });
 }
 
@@ -24,75 +44,60 @@ export function removeToken(): void {
 
 // Base API client with authentication
 class ApiClient {
-  private baseUrl: string;
+  private client: AxiosInstance;
 
   constructor(baseUrl: string) {
-    this.baseUrl = baseUrl;
-  }
-
-  private getHeaders(): HeadersInit {
-    const headers: HeadersInit = {
-      "Content-Type": "application/json",
-    };
-    const token = getToken();
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
-    return headers;
-  }
-
-  private async handleResponse<T>(response: Response): Promise<T> {
-    if (!response.ok) {
-      const error = await response
-        .json()
-        .catch(() => ({ message: "An error occurred" }));
-      throw new Error(
-        error.message || `HTTP error! status: ${response.status}`
-      );
-    }
-    return response.json();
-  }
-
-  async get<T>(endpoint: string, params?: Record<string, string>): Promise<T> {
-    const url = new URL(`${this.baseUrl}${endpoint}`);
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== "") {
-          url.searchParams.append(key, value);
-        }
-      });
-    }
-    const response = await fetch(url.toString(), {
-      method: "GET",
-      headers: this.getHeaders(),
+    this.client = axios.create({
+      baseURL: baseUrl,
+      headers: {
+        "Content-Type": "application/json",
+      },
     });
-    return this.handleResponse<T>(response);
+
+    // Add auth token to requests
+    this.client.interceptors.request.use((config) => {
+      const token = getToken();
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+        this.client.defaults.headers.Authorization = `Bearer ${token}`;
+      }
+      return config;
+    });
+
+    // Handle errors
+    this.client.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const message =
+          error.response?.data?.message || error.message || "An error occurred";
+        return Promise.reject(new Error(message));
+      }
+    );
   }
 
-  async post<T>(endpoint: string, data?: unknown): Promise<T> {
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
-      method: "POST",
-      headers: this.getHeaders(),
-      body: data ? JSON.stringify(data) : undefined,
+  async get<T>(
+    endpoint: string,
+    params?: Record<string, string>
+  ): Promise<APIResponse<T>> {
+    const response = await this.client.get<APIResponse<T>>(endpoint, {
+      params,
     });
-    return this.handleResponse<T>(response);
+    return response.data;
   }
 
-  async put<T>(endpoint: string, data?: unknown): Promise<T> {
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
-      method: "PUT",
-      headers: this.getHeaders(),
-      body: data ? JSON.stringify(data) : undefined,
-    });
-    return this.handleResponse<T>(response);
+  async post<T>(endpoint: string, data?: unknown): Promise<APIResponse<T>> {
+    const response = await this.client.post<APIResponse<T>>(endpoint, data);
+    return response.data;
   }
 
-  async delete<T>(endpoint: string): Promise<T> {
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
-      method: "DELETE",
-      headers: this.getHeaders(),
-    });
-    return this.handleResponse<T>(response);
+  async put<T>(endpoint: string, data?: unknown): Promise<APIResponse<T>> {
+    const response = await this.client.put<APIResponse<T>>(endpoint, data);
+    return response.data;
+  }
+
+  async delete<T>(endpoint: string): Promise<APIResponse<T>> {
+    const response = await this.client.delete<APIResponse<T>>(endpoint);
+    return response.data;
   }
 }
 

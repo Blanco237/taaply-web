@@ -10,6 +10,9 @@ import {
   UpdateTaskDTO,
   Status,
 } from "@/types";
+import dayjs from "dayjs";
+import { PaginatedResponse } from "@/services/api";
+import { message } from "antd";
 
 // Hook to get all tasks with optional filters
 export function useTasks(filters?: TaskFilters) {
@@ -87,12 +90,11 @@ export function useUpdateTask() {
 
 // Hook to update task status (optimized for drag & drop)
 export function useUpdateTaskStatus() {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: Status }) =>
       taskService.updateTask(id, { status }),
-    onMutate: async ({ id, status }) => {
+    onMutate: async ({ id, status }, context) => {
+      const queryClient = context.client;
       await queryClient.cancelQueries({ queryKey: queryKeys.tasks.lists() });
 
       const previousTasks = queryClient.getQueriesData({
@@ -101,27 +103,31 @@ export function useUpdateTaskStatus() {
 
       queryClient.setQueriesData(
         { queryKey: queryKeys.tasks.lists() },
-        (old: Task[] | undefined) => {
+        (old: PaginatedResponse<Task> | undefined) => {
           if (!old) return old;
-          return old.map((task) =>
-            task.id === id
-              ? { ...task, status, updatedAt: new Date().toISOString() }
-              : task
-          );
+          return {
+            ...old,
+            content: old.content.map((task) =>
+              task.id === id
+                ? { ...task, status, updatedAt: dayjs().format() }
+                : task
+            ),
+          };
         }
       );
 
       return { previousTasks };
     },
-    onError: (_err, _variables, context) => {
-      if (context?.previousTasks) {
-        context.previousTasks.forEach(([queryKey, data]) => {
-          queryClient.setQueryData(queryKey, data);
+    onError: (_err, _variables, ctx, context) => {
+      message.error("Error updating task status");
+      if (ctx?.previousTasks) {
+        ctx.previousTasks.forEach(([queryKey, data]) => {
+          context.client.setQueryData(queryKey, data);
         });
       }
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.lists() });
+    onSettled: (_, __, ___, ____, context) => {
+      context.client.invalidateQueries({ queryKey: queryKeys.tasks.lists() });
     },
   });
 }

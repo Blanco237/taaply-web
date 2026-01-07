@@ -26,7 +26,7 @@ export enum Status {
 export interface User {
   id: string;
   email: string;
-  authProvider: AuthProvider;
+  name: string;
   createdAt: string;
 }
 
@@ -72,23 +72,13 @@ export interface CreateCategoryDTO {
 
 export interface UpdateCategoryDTO extends Partial<CreateCategoryDTO> {}
 
-export interface LoginDTO {
-  email: string;
-  password: string;
-}
-
-export interface RegisterDTO {
-  email: string;
-  password: string;
-}
-
 export interface GoogleAuthDTO {
   idToken: string;
 }
 
 export interface AuthResponse {
   user: User;
-  token: string;
+  accessToken: string;
 }
 
 // Task Filters
@@ -99,4 +89,6 @@ export interface TaskFilters {
   search?: string;
   sortBy?: "dueDate" | "priority" | "createdAt";
   sortOrder?: "asc" | "desc";
+  page?: number;
+  size?: number;
 }

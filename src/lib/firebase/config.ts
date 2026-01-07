@@ -1,13 +1,14 @@
 import { initializeApp, getApps, FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, Auth } from "firebase/auth";
+import APP_CONSTANTS from "../constants";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: APP_CONSTANTS.FIREBASE.API_KEY,
+  authDomain: APP_CONSTANTS.FIREBASE.AUTH_DOMAIN,
+  projectId: APP_CONSTANTS.FIREBASE.PROJECT_ID,
+  storageBucket: APP_CONSTANTS.FIREBASE.STORAGE_BUCKET,
+  messagingSenderId: APP_CONSTANTS.FIREBASE.MESSAGING_SENDER_ID,
+  appId: APP_CONSTANTS.FIREBASE.APP_ID,
 };
 
 // Lazy initialization for client-side only

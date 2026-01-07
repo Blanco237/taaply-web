@@ -3,19 +3,22 @@ import { Category, CreateCategoryDTO, UpdateCategoryDTO } from "@/types";
 
 // Get all categories
 export async function getCategories(): Promise<Category[]> {
-  return apiClient.get<Category[]>("/categories");
+  const response = await apiClient.get<Category[]>("/categories");
+  return response.data;
 }
 
 // Get single category by ID
 export async function getCategory(id: string): Promise<Category> {
-  return apiClient.get<Category>(`/categories/${id}`);
+  const response = await apiClient.get<Category>(`/categories/${id}`);
+  return response.data;
 }
 
 // Create a new category
 export async function createCategory(
   data: CreateCategoryDTO
 ): Promise<Category> {
-  return apiClient.post<Category>("/categories", data);
+  const response = await apiClient.post<Category>("/categories", data);
+  return response.data;
 }
 
 // Update an existing category
@@ -23,10 +26,11 @@ export async function updateCategory(
   id: string,
   data: UpdateCategoryDTO
 ): Promise<Category> {
-  return apiClient.put<Category>(`/categories/${id}`, data);
+  const response = await apiClient.put<Category>(`/categories/${id}`, data);
+  return response.data;
 }
 
 // Delete a category
 export async function deleteCategory(id: string): Promise<void> {
-  return apiClient.delete(`/categories/${id}`);
+  const response = await apiClient.delete(`/categories/${id}`);
 }

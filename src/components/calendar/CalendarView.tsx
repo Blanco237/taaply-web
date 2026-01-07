@@ -105,7 +105,8 @@ export function CalendarView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs | null>(null);
 
-  const { data: tasks = [], isLoading } = useTasks();
+  const { data: tasksResponse, isLoading } = useTasks();
+  const tasks = tasksResponse?.content || [];
 
   // Get calendar days based on view mode
   const calendarDays = useMemo(() => {
