@@ -22,12 +22,10 @@ export interface PaginatedResponse<T> {
   totalPages: number;
 }
 
-// Get auth token from cookies
 export function getToken(): string | undefined {
   return Cookies.get(TOKEN_KEY);
 }
 
-// Set auth token in cookies
 export function setToken(token: string): void {
   Cookies.set(TOKEN_KEY, token, {
     expires: 1,
@@ -37,12 +35,10 @@ export function setToken(token: string): void {
   });
 }
 
-// Remove auth token from cookies
 export function removeToken(): void {
   Cookies.remove(TOKEN_KEY);
 }
 
-// Base API client with authentication
 class ApiClient {
   private client: AxiosInstance;
 

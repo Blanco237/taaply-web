@@ -14,7 +14,6 @@ import dayjs from "dayjs";
 import { PaginatedResponse } from "@/services/api";
 import { message } from "antd";
 
-// Hook to get all tasks with optional filters
 export function useTasks(filters?: TaskFilters) {
   return useQuery({
     queryKey: queryKeys.tasks.list(filters),
@@ -22,7 +21,6 @@ export function useTasks(filters?: TaskFilters) {
   });
 }
 
-// Hook to get a single task
 export function useTask(id: string) {
   return useQuery({
     queryKey: queryKeys.tasks.detail(id),
@@ -31,7 +29,6 @@ export function useTask(id: string) {
   });
 }
 
-// Hook to create a task
 export function useCreateTask() {
   const queryClient = useQueryClient();
 
@@ -43,7 +40,6 @@ export function useCreateTask() {
   });
 }
 
-// Hook to update a task with optimistic updates
 export function useUpdateTask() {
   const queryClient = useQueryClient();
 
@@ -51,15 +47,12 @@ export function useUpdateTask() {
     mutationFn: ({ id, data }: { id: string; data: UpdateTaskDTO }) =>
       taskService.updateTask(id, data),
     onMutate: async ({ id, data }) => {
-      // Cancel outgoing refetches
       await queryClient.cancelQueries({ queryKey: queryKeys.tasks.lists() });
 
-      // Snapshot the previous value
       const previousTasks = queryClient.getQueriesData({
         queryKey: queryKeys.tasks.lists(),
       });
 
-      // Optimistically update tasks in all list queries
       queryClient.setQueriesData(
         { queryKey: queryKeys.tasks.lists() },
         (old: Task[] | undefined) => {
@@ -75,7 +68,6 @@ export function useUpdateTask() {
       return { previousTasks };
     },
     onError: (_err, _variables, context) => {
-      // Rollback on error
       if (context?.previousTasks) {
         context.previousTasks.forEach(([queryKey, data]) => {
           queryClient.setQueryData(queryKey, data);
@@ -88,7 +80,6 @@ export function useUpdateTask() {
   });
 }
 
-// Hook to update task status (optimized for drag & drop)
 export function useUpdateTaskStatus() {
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: Status }) =>
@@ -132,7 +123,6 @@ export function useUpdateTaskStatus() {
   });
 }
 
-// Hook to delete a task
 export function useDeleteTask() {
   const queryClient = useQueryClient();
 

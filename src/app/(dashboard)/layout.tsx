@@ -30,7 +30,6 @@ export default function DashboardLayout({
   const { user, isLoading } = useAuthStatus();
   const logout = useLogout();
 
-  // Map pathname to menu key
   const getSelectedKey = () => {
     if (pathname.includes("/calendar")) return "calendar";
     if (pathname.includes("/list")) return "list";
@@ -74,7 +73,6 @@ export default function DashboardLayout({
 
   return (
     <Layout className="min-h-screen!">
-      {/* Sidebar */}
       <Sider
         trigger={null}
         collapsible
@@ -84,7 +82,6 @@ export default function DashboardLayout({
         width={240}
         collapsedWidth={80}
       >
-        {/* Logo */}
         <div className="h-16 flex items-center justify-center border-b border-gray-100">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
@@ -92,13 +89,12 @@ export default function DashboardLayout({
             </div>
             {!collapsed && (
               <span className="text-lg font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
-                Taaply
+                Taaply Todo
               </span>
             )}
           </Link>
         </div>
 
-        {/* Add Task Button */}
         <div className="p-3">
           <Button
             type="primary"
@@ -114,7 +110,6 @@ export default function DashboardLayout({
           </Button>
         </div>
 
-        {/* Navigation Menu */}
         <Menu
           mode="inline"
           selectedKeys={[getSelectedKey()]}
@@ -125,7 +120,6 @@ export default function DashboardLayout({
       </Sider>
 
       <Layout>
-        {/* Header */}
         <Header className="bg-white px-4 flex items-center justify-between border-b border-gray-100 h-16">
           <Button
             type="text"
@@ -134,7 +128,6 @@ export default function DashboardLayout({
             className="text-gray-500"
           />
 
-          {/* User Dropdown */}
           <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
             <div className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 px-3 py-1.5 rounded-lg transition-colors">
               <Avatar
@@ -151,13 +144,11 @@ export default function DashboardLayout({
           </Dropdown>
         </Header>
 
-        {/* Main Content */}
         <Content className="p-6 bg-gray-50/50">
           <div className="h-full">{children}</div>
         </Content>
       </Layout>
 
-      {/* Global Task Modal */}
       <TaskModal
         open={isTaskModalOpen}
         onClose={() => setIsTaskModalOpen(false)}

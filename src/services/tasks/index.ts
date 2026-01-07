@@ -1,7 +1,6 @@
 import { apiClient, PaginatedResponse } from "@/services/api";
 import { Task, CreateTaskDTO, UpdateTaskDTO, TaskFilters } from "@/types";
 
-// Get all tasks with optional filters
 export async function getTasks(
   filters?: TaskFilters
 ): Promise<PaginatedResponse<Task>> {
@@ -23,19 +22,16 @@ export async function getTasks(
   return response.data;
 }
 
-// Get single task by ID
 export async function getTask(id: string): Promise<Task> {
   const response = await apiClient.get<Task>(`/tasks/${id}`);
   return response.data;
 }
 
-// Create a new task
 export async function createTask(data: CreateTaskDTO): Promise<Task> {
   const response = await apiClient.post<Task>("/tasks", data);
   return response.data;
 }
 
-// Update an existing task
 export async function updateTask(
   id: string,
   data: UpdateTaskDTO
@@ -44,7 +40,6 @@ export async function updateTask(
   return response.data;
 }
 
-// Delete a task
 export async function deleteTask(id: string): Promise<void> {
   const response = await apiClient.delete(`/tasks/${id}`);
 }

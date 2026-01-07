@@ -12,8 +12,11 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Taaply - Task Management",
+  title: "Taaply - Todo Application",
   description: "A modern, calm, and intuitive todo application",
+  icons: {
+    icon: "/taaply_logo.png",
+  },
 };
 
 const theme = {

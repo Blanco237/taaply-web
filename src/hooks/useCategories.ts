@@ -5,7 +5,6 @@ import { queryKeys } from "@/lib/query/keys";
 import * as categoryService from "@/services/categories";
 import { CreateCategoryDTO, UpdateCategoryDTO } from "@/types";
 
-// Hook to get all categories
 export function useCategories() {
   return useQuery({
     queryKey: queryKeys.categories.list(),
@@ -13,7 +12,6 @@ export function useCategories() {
   });
 }
 
-// Hook to get a single category
 export function useCategory(id: string) {
   return useQuery({
     queryKey: queryKeys.categories.detail(id),
@@ -22,7 +20,6 @@ export function useCategory(id: string) {
   });
 }
 
-// Hook to create a category
 export function useCreateCategory() {
   const queryClient = useQueryClient();
 
@@ -35,7 +32,6 @@ export function useCreateCategory() {
   });
 }
 
-// Hook to update a category
 export function useUpdateCategory() {
   const queryClient = useQueryClient();
 
@@ -48,7 +44,6 @@ export function useUpdateCategory() {
   });
 }
 
-// Hook to delete a category
 export function useDeleteCategory() {
   const queryClient = useQueryClient();
 
